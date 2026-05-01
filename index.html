@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Eject Pro</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      width: 90%;
+      max-width: 400px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    button {
+      margin: 10px;
+      padding: 15px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .start {
+      background: #22c55e;
+      color: white;
+    }
+    .stop {
+      background: #ef4444;
+      color: white;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    input {
+      width: 100%;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>💧 Water Eject Pro</h1>
+  <p>Remove water from your phone speaker safely</p>
+
+  <button class="start" onclick="startSound()">Start</button>
+  <button class="stop" onclick="stopSound()">Stop</button>
+
+  <p>Frequency: <span id="freqValue">165</span> Hz</p>
+  <input type="range" min="100" max="300" value="165" id="freqSlider">
+</div>
+
+<script>
+let audioContext;
+let oscillator;
+let gainNode;
+
+const slider = document.getElementById('freqSlider');
+const freqValue = document.getElementById('freqValue');
+
+slider.oninput = function() {
+  freqValue.innerText = this.value;
+  if (oscillator) {
+    oscillator.frequency.setValueAtTime(this.value, audioContext.currentTime);
+  }
+}
+
+function startSound() {
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  oscillator = audioContext.createOscillator();
+  gainNode = audioContext.createGain();
+
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(slider.value, audioContext.currentTime);
+
+  gainNode.gain.setValueAtTime(1, audioContext.currentTime);
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+
+  oscillator.start();
+
+  // Auto stop after 30 sec
+  setTimeout(stopSound, 30000);
+}
+
+function stopSound() {
+  if (oscillator) {
+    oscillator.stop();
+    oscillator = null;
+  }
+}
+</script>
+
+</body>
+</html>
